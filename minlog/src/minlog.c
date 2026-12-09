@@ -50,7 +50,7 @@ typedef struct minlog_st
     int level_msg;
     time_t start_timestamp_seconds;
     char log_file_path[4096];   // 4096 for linux    
-    char aux_buffer[1024];				// Aux Buffer to be used by thread.
+    char aux_buffer[1024];		// Aux Buffer to be used by thread.
 } minlog_t;
 minlog_t *pminlog = NULL;
 
@@ -149,14 +149,14 @@ char* getTimeStamp(char* pbuf, size_t buflen)
 
     //time(&rawtime);
 
-
+#ifdef _MSC_VER
     /* The C11 way EHFTODO */
-    //if (!timespec_get(&tms, TIME_UTC))
-    //{
-    //    SPRINTF(pbuf, buflen, "[timespec_get ERROR]");
-    //    return pbuf;
-    //}
-
+    if (!timespec_get(&tms, TIME_UTC))
+    {
+        SPRINTF(pbuf, buflen, "[timespec_get ERROR]");
+        return pbuf;
+    }
+#else
     ///* POSIX.1-2008 way */
     //if (clock_gettime(CLOCK_REALTIME,&tms)) {
     //    sprintf(pbuf, "[clock_gettime ERROR]");
@@ -169,6 +169,7 @@ char* getTimeStamp(char* pbuf, size_t buflen)
         snprintf(pbuf, buflen, "[0000-00-00 00:00:00.000]");
         return pbuf;
     }
+#endif
 
     if (pminlog->timestamp_mode == MINLOG_TIMESTAMP_GMT) 
     {
@@ -188,11 +189,13 @@ char* getTimeStamp(char* pbuf, size_t buflen)
     }
     else
     {
+#ifdef _MSC_VER
         //// EHF_TODO - This does not work for GCC compiler
-        //SYSTEMTIME st;
-        //SPRINTF(buf_aux, sizeof(buf_aux), "[UPTIME:%.12ld.%%.3ld]", (long)(tms.tv_sec - pminlog->start_timestamp_seconds));
-        //GetSystemTime(&st);
-        //SPRINTF(pbuf, buflen, buf_aux, st.wMilliseconds);
+        SYSTEMTIME st;
+        SPRINTF(buf_aux, sizeof(buf_aux), "[UPTIME:%.12ld.%%.3ld]", (long)(tms.tv_sec - pminlog->start_timestamp_seconds));
+        GetSystemTime(&st);
+        SPRINTF(pbuf, buflen, buf_aux, st.wMilliseconds);
+#endif
     }
 
     return pbuf;
@@ -278,7 +281,7 @@ void* minlog_open(int timestamp_mode)
 void *minlog_file_open(int outconsole, int outfile, int timestamp_mode)
 {
 	const char *filename_only = "minlogdir";
-	char *argv_zero = "minlog";
+	const char *argv_zero = "minlog";
 	char *ppath;
 	pid_t pid;
 
@@ -328,7 +331,7 @@ void *minlog_file_open(int outconsole, int outfile, int timestamp_mode)
             if ((ppath) && (size > 0))
             {
                 STRCPY(pminlog->log_file_path, ppath, strlen(ppath));
-#ifdef _WIN32
+#ifdef _MSC_VER
                 STRCAT(pminlog->log_file_path, "\\", 1);
 #else
                 STRCAT(pminlog->log_file_path, "/", 1);
@@ -337,7 +340,7 @@ void *minlog_file_open(int outconsole, int outfile, int timestamp_mode)
             }
             else
             {	// Get log directory from temporary directory
-#ifdef _WIN32
+#ifdef _MSC_VER
 				ppath = GetEnv("TEMP");
 				if (!ppath) {
 					ppath = "C:\\";

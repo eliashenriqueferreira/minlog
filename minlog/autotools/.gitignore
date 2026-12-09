@@ -1,0 +1,9 @@
+autom4te.cache
+build
+aclocal.m4
+configure
+compile
+install-sh
+missing
+depcomp
+Makefile.in

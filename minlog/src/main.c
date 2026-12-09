@@ -9,7 +9,6 @@ void show_log_init(int argc, char** argv);
 
 int main(int argc, char **argv)
 {
-    int i;
     char c = ' ';
     LOGHANDLE log;
 

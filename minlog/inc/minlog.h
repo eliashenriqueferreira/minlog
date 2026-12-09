@@ -9,7 +9,7 @@
 #define INC_MINLOG_H_
 
 typedef void* LOGHANDLE;
-#ifdef _WIN32
+#ifdef _MSC_VER
 #include <Windows.h>
 typedef unsigned long long __uint64_t;
 typedef unsigned long long ull;
@@ -22,15 +22,19 @@ typedef int pid_t;
 #define STRCPY(d,s,n)   strcpy(d,s)
 #else
 // https://docs.microsoft.com/en-us/cpp/c-runtime-library/reference/strcat-s-wcscat-s-mbscat-s?view=msvc-170
-#define STRCAT(d,s,n)   strcat_s(d,n,s) // n is the total destination buffer lenght
-#define STRCPY(d,s,n)   strcpy_s(d,n,s) // errno_t strcpy_s(   char *dest,   rsize_t dest_size,   const char *src);
+#define STRCAT(d,s,n)   strcat_s(d,strlen(d)+n+1,s) // n is the total destination buffer lenght
+// https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strcpy-wcscpy-mbscpy?view=msvc-170	
+// https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/strcpy-s-wcscpy-s-mbscpy-s?view=msvc-170
+#define STRCPY(d,s,n)   strcpy_s(d,strlen(d)+n+1,s) // errno_t strcpy_s(   char *dest,   rsize_t dest_size,   const char *src);
 #endif
 
 #define vsnprintf   vsprintf_s          // int vsprintf_s(char *buffer, size_t numberOfElements, const char *format, va_list argptr);       // Windows  // int vsnprintf(char* str, size_t size, const char* format, va_list ap);           // Linux
 #define GMTIME(s,d) gmtime_s(d, s)      //errno_t    gmtime_s(struct tm* tmDest, const __time_t * sourceTime);      // Windows
 #define LOCALTIME(s,d) localtime_s(d, s)
 #define getpid	GetCurrentProcessId		// DWORD GetCurrentProcessId();
-#else
+
+#else	// !_MSC_VER or Linux
+
 #include <unistd.h>  // for usleep
 #define SPRINTF snprintf                //int snprintf(char *str, size_t size, const char *format, ...);
 // https://linux.die.net/man/3/strncat  // Therefore, the size of dest must be at least strlen(dest)+n+1.
@@ -39,6 +43,13 @@ typedef int pid_t;
 #define GMTIME(s,d)     gmtime_r(s,d)   //struct tm* gmtime_r(const time_t * timep, struct tm* result);             // Linux
 #define LOCALTIME(s,d)  localtime_r(s,d)
 #endif
+
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// O STRCAT e STRCPY precisam tratar de forma diferente o 3º parametro porque no Windows ele é o tamanho total do buffer de destino 
+//  e no Linux ele é o tamanho do buffer de origem.
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 
 
 
